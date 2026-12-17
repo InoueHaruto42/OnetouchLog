@@ -27,3 +27,14 @@ export async function completeWorkRecord(data) {
 
   return await res.text();
 }
+
+//作業記録の削除
+export async function deleteWorkRecord(id) {
+  const res = await fetch(`/record/records/${id}`, {
+    method: "DELETE"
+  });
+
+  if (!res.ok) {
+    throw new Error("作業記録の削除に失敗しました");
+  }
+}

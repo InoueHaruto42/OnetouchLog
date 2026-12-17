@@ -29,9 +29,7 @@
       <form id="complete-form">
         <label for="taskName" class="left-label">
           タスク名:
-          <input list="taskOptions" id="taskName" placeholder="タスク名を入力..." name="taskName" maxlength="20">
-          <datalist id="taskOptions">
-          </datalist>
+          <input id="taskName" placeholder="タスク名を入力..." name="taskName" maxlength="20">
         </label>
         <br><br>
 
@@ -53,8 +51,9 @@
         </label>
         <br><br>
 
-        <div class="center-align">
+        <div class="button-row">
           <button type="submit">完了</button>
+          <button type="button" id="discard-button" class="danger-button">保存せずに削除</button>
         </div>
       </form>
     </div>
