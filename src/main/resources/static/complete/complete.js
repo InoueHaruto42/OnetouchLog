@@ -1,5 +1,5 @@
 // complete.js
-import { completeWorkRecord } from "../common/api.js";
+import { completeWorkRecord, deleteWorkRecord } from "../common/api.js";
 import { formatElapsedTime } from "../common/utils.js";
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -16,13 +16,8 @@ window.addEventListener("DOMContentLoaded", () => {
   fetch("http://localhost:8080/record/tasks")
     .then(res => res.json())
     .then(taskList => {
-      const datalist = document.getElementById("taskOptions");
       taskList.forEach(task => {
         if (task.name === "未設定") return;
-
-        const option = document.createElement("option");
-        option.value = task.name;
-        datalist.appendChild(option);
         nameToIdMap.set(task.name, task.id);
       });
     })
@@ -99,6 +94,26 @@ window.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.error("保存エラー:", err);
       alert("保存に失敗しました：" + err.message);
+    }
+  });
+
+  // 保存せずに削除
+  document.getElementById("discard-button").addEventListener("click", async () => {
+    if (!confirm("この作業記録を保存せずに削除します。よろしいですか？")) {
+      return;
+    }
+
+    const recordId = Number(localStorage.getItem("recordId"));
+    try {
+      // 開始時に作られた記録が残らないようにサーバー側からも消す
+      if (recordId) {
+        await deleteWorkRecord(recordId);
+      }
+      localStorage.clear();
+      window.location.href = "/index.html";
+    } catch (err) {
+      console.error("削除エラー:", err);
+      alert("削除に失敗しました：" + err.message);
     }
   });
 });

@@ -86,3 +86,21 @@ button:hover {
   text-align: left;
   width: 100%;
 }
+
+/* 完了・削除ボタンを横並びに */
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.danger-button {
+  background-color: #d32f2f;
+  border-color: #d32f2f;
+  color: white;
+}
+
+.danger-button:hover {
+  background-color: #b71c1c;
+  border-color: #b71c1c;
+}
