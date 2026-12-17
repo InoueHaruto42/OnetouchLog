@@ -1,5 +1,11 @@
 body {
   font-family: sans-serif;
+  margin: 0;
+}
+
+main {
+  margin-left: 200px;
+  /* サイドバーの幅 */
   padding: 24px;
 }
 

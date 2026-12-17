@@ -108,10 +108,10 @@ public class MainController {
         return taskRepository.findAll();
     }
 
-    // ===== 作業記録一覧の取得 =====
+    // ===== 作業記録一覧の取得（新しい順） =====
     @GetMapping("/records")
-    public Iterable<WorkRecord> getRecords() {
-        return workRecordRepository.findAll();
+    public List<WorkRecord> getRecords() {
+        return workRecordRepository.findAllByOrderByDateDescStartTimeDesc();
     }
 
     // ===== 作業記録の削除 =====
