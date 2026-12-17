@@ -68,3 +68,81 @@ textarea#memo {
   font-size: 2rem;
   font-weight: bold;
 }
+/* ===== 作業中／休憩中の状態表示 ===== */
+body {
+  transition: background-color 0.3s;
+}
+
+body.on-break {
+  background-color: #fff8e6;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1b6b34;
+  background-color: #e3f5e8;
+  border: 2px solid #2e9e52;
+}
+
+.status-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background-color: #2e9e52;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+body.on-break .status {
+  color: #8a5a00;
+  background-color: #ffefc7;
+  border-color: #e0a100;
+}
+
+body.on-break .status-dot {
+  background-color: #e0a100;
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot { animation: none; }
+}
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.timer-label {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* 休憩中は作業時間が止まっていることが分かるよう薄くする */
+body.on-break #elapsed-time {
+  color: #aaa;
+}
+
+.break-info {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #8a5a00;
+}
+
+/* 非表示でも場所は確保し、ボタンの位置がずれないようにする */
+.break-info[hidden] {
+  display: block;
+  visibility: hidden;
+}
