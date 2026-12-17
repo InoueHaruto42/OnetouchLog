@@ -18,6 +18,14 @@ function formatSeconds(seconds) {
   return `${s}秒`;
 }
 window.addEventListener("DOMContentLoaded", async () => {
+  // サイドバー読み込み
+  fetch("/common/sidebar.html")
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById("sidebar-container").innerHTML = html;
+    })
+    .catch(err => console.error("サイドバー読み込み失敗:", err));
+
   const tbody = document.getElementById("record-list");
 
   try {
