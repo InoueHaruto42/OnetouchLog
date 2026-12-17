@@ -15,10 +15,18 @@
   <main>
     <div class="center-container">
       <h1>作業記録中</h1>
-      <p><span id="elapsed-time">00:00:00</span></p>
+      <div id="status" class="status" role="status" aria-live="polite">
+        <span class="status-dot"></span><span id="status-text">作業中</span>
+      </div>
+
+      <div class="timer">
+        <span class="timer-label">作業時間</span>
+        <span id="elapsed-time">00:00:00</span>
+      </div>
+      <p id="break-info" class="break-info" hidden>休憩時間（合計） <span id="break-time">00:00:00</span></p>
 
       <div class="button-group">
-        <button id="break-button">休憩</button>
+        <button id="break-button">休憩開始</button>
         <button id="end-button">終了</button>
       </div>
 

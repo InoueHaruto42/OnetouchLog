@@ -32,6 +32,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     console.log("取得された startTimeStr:", startTimeStr);
     console.log("Date変換結果:", startTime);
 
+    updateElapsedTime();
     timerInterval = setInterval(updateElapsedTime, 1000);
   } catch (error) {
     alert("記録開始に失敗しました: " + error.message);
@@ -43,26 +44,38 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
 function updateElapsedTime() {
-  if (isOnBreak) return;
   const now = new Date();
+  if (isOnBreak) {
+    // 休憩中は作業時間を止め、これまでの休憩の合計に今回の休憩分を足して表示する
+    document.getElementById("break-time").textContent =
+      formatElapsedTime(totalBreakTime + (now - breakStartTime));
+    return;
+  }
   const elapsedMs = now - startTime - totalBreakTime;
   document.getElementById("elapsed-time").textContent = formatElapsedTime(elapsedMs);
 }
 
 function toggleBreak() {
-  const button = document.getElementById("break-button");
   const now = new Date();
 
   if (!isOnBreak) {
     isOnBreak = true;
     breakStartTime = now;
-    button.textContent = "再開";
   } else {
     isOnBreak = false;
     totalBreakTime += now - breakStartTime;
     breakStartTime = null;
-    button.textContent = "休憩";
   }
+  renderStatus();
+}
+
+// 作業中／休憩中の表示を切り替える
+function renderStatus() {
+  document.body.classList.toggle("on-break", isOnBreak);
+  document.getElementById("status-text").textContent = isOnBreak ? "休憩中" : "作業中";
+  document.getElementById("break-button").textContent = isOnBreak ? "休憩終了" : "休憩開始";
+  document.getElementById("break-info").hidden = !isOnBreak;
+  document.getElementById("break-time").textContent = formatElapsedTime(totalBreakTime);
 }
 
 async function endSession() {
