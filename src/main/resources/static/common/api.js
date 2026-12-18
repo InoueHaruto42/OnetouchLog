@@ -22,7 +22,9 @@ export async function completeWorkRecord(data) {
   });
 
   if (!res.ok) {
-    throw new Error("作業記録の完了に失敗しました");
+    // サーバーが返した理由をそのまま表示に使う
+    const message = await res.text();
+    throw new Error(message || "作業記録の完了に失敗しました");
   }
 
   return await res.text();

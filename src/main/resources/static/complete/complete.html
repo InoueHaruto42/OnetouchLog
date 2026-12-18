@@ -30,12 +30,14 @@
         <label for="taskName" class="left-label">
           タスク名:
           <input id="taskName" placeholder="タスク名を入力..." name="taskName" maxlength="20">
+          <span class="field-error" id="taskName-error"></span>
         </label>
         <br><br>
 
         <label for="memo" class="left-label">
           メモ:
           <textarea id="memo" placeholder="メモを入力..." name="memo" rows="4" cols="40" maxlength="100"></textarea>
+          <span class="field-error" id="memo-error"></span>
         </label>
 
         <label id="evaluationLabel" for="evaluation">
@@ -48,8 +50,11 @@
             <option value="4">やや良い</option>
             <option value="5">良い</option>
           </select>
+          <span class="field-error" id="evaluation-error"></span>
         </label>
         <br><br>
+
+        <p id="form-message" class="form-message" role="alert"></p>
 
         <div class="button-row">
           <button type="submit">完了</button>

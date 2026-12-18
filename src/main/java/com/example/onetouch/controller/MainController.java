@@ -5,6 +5,8 @@ import com.example.onetouch.entity.WorkRecord;
 import com.example.onetouch.repository.TaskRepository;
 import com.example.onetouch.repository.WorkRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.OffsetDateTime;
@@ -54,12 +56,27 @@ public class MainController {
 
     // ===== 作業記録の完了 =====
     @PostMapping("/complete")
-    public void completeRecord(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<String> completeRecord(@RequestBody Map<String, Object> payload) {
         try {
             Long rawId = Long.valueOf(payload.get("id").toString());
 
+            // === 必須項目のチェック（タスク名・メモ・評価） ===
             String taskNameRaw = (String) payload.get("taskName");
-            String resolvedTaskName = (taskNameRaw == null || taskNameRaw.trim().isEmpty()) ? "未設定" : taskNameRaw;
+            String memoRaw = (String) payload.get("memo");
+            Integer evaluation = extractInteger(payload.get("evaluation"));
+
+            List<String> missing = new ArrayList<>();
+            if (taskNameRaw == null || taskNameRaw.trim().isEmpty())
+                missing.add("タスク名");
+            if (memoRaw == null || memoRaw.trim().isEmpty())
+                missing.add("メモ");
+            if (evaluation == null || evaluation < 1 || evaluation > 5)
+                missing.add("評価");
+            if (!missing.isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body("未入力の項目があります：" + String.join("、", missing));
+            }
+            String resolvedTaskName = taskNameRaw.trim();
 
             System.out.println("resolved taskName: " + resolvedTaskName);
             System.out.println("endTime: " + payload.get("endTime"));
@@ -69,8 +86,10 @@ public class MainController {
             System.out.println("evaluation: " + payload.get("evaluation"));
 
             Optional<WorkRecord> optional = workRecordRepository.findById(rawId);
-            if (optional.isEmpty())
-                throw new IllegalArgumentException("Record not found: id=" + rawId);
+            if (optional.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("この作業記録が見つかりません。すでに削除された可能性があります。");
+            }
 
             WorkRecord record = optional.get();
 
@@ -92,17 +111,19 @@ public class MainController {
             record.setBreakDuration(breakDuration == null ? 0L : breakDuration);
 
             // === メモ・評価 ===
-            record.setMemo((String) payload.get("memo"));
-            record.setEvaluation(extractInteger(payload.get("evaluation")));
+            record.setMemo(memoRaw.trim());
+            record.setEvaluation(evaluation);
 
             // === 保存 ===
             workRecordRepository.save(record);
             System.out.println("作業記録を正常に保存しました");
+            return ResponseEntity.ok("保存しました");
 
         } catch (Exception e) {
             System.err.println("作業記録の保存に失敗:");
             e.printStackTrace();
-            throw new RuntimeException("作業記録の完了に失敗しました: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("サーバーでエラーが発生したため保存できませんでした。時間をおいてもう一度お試しください。");
         }
     }
 
