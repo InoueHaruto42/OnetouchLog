@@ -46,20 +46,59 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("memo").value = savedMemo;
   }
 
+  // 必須項目（完了するときは全部入力が必要）
+  const requiredFields = [
+    { id: "taskName", label: "タスク名", message: "タスク名が入力されていません" },
+    { id: "memo", label: "メモ", message: "メモが入力されていません" },
+    { id: "evaluation", label: "評価", message: "評価が選択されていません" }
+  ];
+  const formMessage = document.getElementById("form-message");
+
+  function setFieldError(field, message) {
+    const input = document.getElementById(field.id);
+    input.classList.toggle("is-invalid", Boolean(message));
+    document.getElementById(`${field.id}-error`).textContent = message;
+  }
+
+  // 入力し直したら、その項目のエラーを消す
+  requiredFields.forEach(field => {
+    const input = document.getElementById(field.id);
+    const eventName = input.tagName === "SELECT" ? "change" : "input";
+    input.addEventListener(eventName, () => {
+      if (input.value.trim() !== "") setFieldError(field, "");
+    });
+  });
+
+  // 未入力の項目を調べ、各項目の下と送信ボタンの上に理由を表示する
+  function validateRequiredFields() {
+    const missing = requiredFields.filter(field => document.getElementById(field.id).value.trim() === "");
+    requiredFields.forEach(field => setFieldError(field, missing.includes(field) ? field.message : ""));
+
+    if (missing.length > 0) {
+      formMessage.textContent = `未入力の項目があります：${missing.map(f => f.label).join("、")}`;
+      document.getElementById(missing[0].id).focus();
+      return false;
+    }
+    formMessage.textContent = "";
+    return true;
+  }
+
   // フォーム送信処理
   const form = document.getElementById("complete-form");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const recordId = Number(localStorage.getItem("recordId"));
-    if (!recordId) {
-      alert("開始記録が見つかりません。");
+    if (!validateRequiredFields()) {
       return;
     }
 
-    const taskNameValue = document.getElementById("taskName").value.trim();
-    const resolvedTaskName = taskNameValue === "" ? "未設定" : taskNameValue;
+    const recordId = Number(localStorage.getItem("recordId"));
+    if (!recordId) {
+      formMessage.textContent = "開始した作業記録が見つからないため保存できません。ホームから作業を開始し直してください。";
+      return;
+    }
 
+    const resolvedTaskName = document.getElementById("taskName").value.trim();
     const memoValue = document.getElementById("memo").value.trim();
     const evaluationRaw = document.getElementById("evaluation").value;
 
@@ -93,7 +132,7 @@ window.addEventListener("DOMContentLoaded", () => {
       window.location.href = "/index.html";
     } catch (err) {
       console.error("保存エラー:", err);
-      alert("保存に失敗しました：" + err.message);
+      formMessage.textContent = `保存できませんでした。\n${err.message}`;
     }
   });
 
