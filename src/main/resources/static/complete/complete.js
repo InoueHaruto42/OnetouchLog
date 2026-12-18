@@ -13,7 +13,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // タスク一覧取得と name→id マップ作成
   const nameToIdMap = new Map();
-  fetch("http://localhost:8080/record/tasks")
+  fetch("/record/tasks")
     .then(res => res.json())
     .then(taskList => {
       taskList.forEach(task => {

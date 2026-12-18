@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @RestController
 @RequestMapping("/record")
@@ -32,7 +33,9 @@ public class MainController {
         WorkRecord record = new WorkRecord();
 
         LocalDate date = LocalDate.now();
-        LocalTime time = LocalTime.now();
+        // 1秒未満を切り捨てて保存する。
+        // Hibernate 6.4 には、0〜9時（日本時間）の1秒未満を含む時刻を読み込めないバグがあるため
+        LocalTime time = LocalTime.now().truncatedTo(ChronoUnit.SECONDS);
         record.setDate(date);
         record.setStartTime(time);
         record.setWeekday(getJapaneseDayOfWeek(date));
@@ -78,7 +81,8 @@ public class MainController {
 
             // === 日時の処理 ===
             OffsetDateTime offsetDateTime = OffsetDateTime.parse((String) payload.get("endTime"));
-            record.setEndTime(offsetDateTime.atZoneSameInstant(ZoneId.systemDefault()).toLocalTime());
+            record.setEndTime(offsetDateTime.atZoneSameInstant(ZoneId.systemDefault()).toLocalTime()
+                    .truncatedTo(ChronoUnit.SECONDS));
 
             // === 作業時間 ===
             Long duration = extractLong(payload.get("duration"));
